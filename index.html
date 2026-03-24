@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SnapRix | Professional Photo Studio - Remove Background, Crop, Print Ready</title>
+    <meta name="description" content="SnapRix - Professional photo studio tool. Remove backgrounds, crop images, customize sizes, and create print-ready layouts for passports, ID cards, and visas. Fast, easy, professional.">
+    <meta name="keywords" content="photo studio, background removal, passport photo, crop image, print ready photos, ID card photo, visa photo, SnapRix">
+    <meta name="author" content="SnapRix">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Cropper.js for manual crop -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* Logo and Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo-container {
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .logo-svg {
+            width: 80px;
+            height: 80px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            transition: transform 0.3s ease;
+        }
+        .logo-svg:hover {
+            transform: scale(1.05);
+        }
+        .brand-name {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: -1px;
+        }
+        .brand-tagline {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.9);
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        .brand-description {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 8px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .control-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: white;
+            border-radius: 28px;
+            padding: 22px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .preview-area {
+            flex: 2;
+            min-width: 380px;
+            background: #f8f9fa;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 24px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2d3748;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafcff;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        .upload-area.drag-over {
+            border-color: #667eea;
+            background: #e8edff;
+        }
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+        .color-preview {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+        .color-option {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .color-option.active {
+            border: 3px solid #2d3748;
+            transform: scale(1.1);
+        }
+        .custom-color {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .size-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .size-input {
+            flex: 1;
+        }
+        .size-input label {
+            font-size: 0.75rem;
+            color: #4a5568;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .size-input input, .size-input select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .preset-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background: #cbd5e0;
+            transform: scale(1.05);
+        }
+        .preset-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .crop-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        .crop-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+        }
+        .crop-image-container {
+            max-width: 80vw;
+            max-height: 70vh;
+            margin: 20px 0;
+        }
+        .crop-image-container img {
+            max-width: 100%;
+            display: block;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0 6px;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 1rem;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #2f855a 100%);
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            width: auto;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+        .page-preview {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .sheet {
+            background: white;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .grid-layout {
+            display: grid;
+            gap: 6px;
+            justify-items: center;
+            align-items: center;
+        }
+        .photo-card {
+            background: #f8f9fa;
+            overflow: hidden;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border-radius: 4px;
+            aspect-ratio: 1 / 1;
+        }
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .empty-slot {
+            background: linear-gradient(135deg, #f1f3f5 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            font-size: 2rem;
+            aspect-ratio: 1 / 1;
+            border-radius: 4px;
+            flex-direction: column;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .badge-info {
+            font-size: 0.75rem;
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            color: #4a5568;
+        }
+        .loader-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .status-message {
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .status-info {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+        .thumbnail {
+            max-width: 100px;
+            max-height: 100px;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+        select, input[type="color"] {
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            width: 100%;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+        .loading-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .loading-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        .loading-text {
+            font-size: 1rem;
+            color: #2d3748;
+        }
+        .loading-steps {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #718096;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+        }
+        @media (max-width: 780px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .brand-name {
+                font-size: 2rem;
+            }
+        }
+        .api-status {
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-top: 8px;
+            text-align: center;
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        @media print {
+            .photo-card img {
+                object-fit: cover !important;
+            }
+            .control-panel {
+                display: none;
+            }
+            .header, footer, .api-status, .badge-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo-container">
+            <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Camera Lens Background -->
+                <circle cx="50" cy="50" r="45" fill="url(#grad1)" stroke="white" stroke-width="2"/>
+                <!-- Camera Shutter Rings -->
+                <circle cx="50" cy="50" r="32" stroke="white" stroke-width="2" fill="none"/>
+                <circle cx="50" cy="50" r="24" stroke="white" stroke-width="2" fill="none"/>
+                <circle cx="50" cy="50" r="16" stroke="white" stroke-width="2" fill="none"/>
+                <!-- Center Dot -->
+                <circle cx="50" cy="50" r="6" fill="white"/>
+                <!-- Camera Flash/Spark -->
+                <path d="M75 25 L80 28 L75 31 L72 28 Z" fill="white" opacity="0.9"/>
+                <path d="M25 75 L30 78 L25 81 L22 78 Z" fill="white" opacity="0.9"/>
+                <!-- S and R Letters Stylized -->
+                <text x="50" y="68" text-anchor="middle" fill="white" font-size="20" font-weight="bold" font-family="Arial, sans-serif">S</text>
+                <text x="58" y="68" text-anchor="middle" fill="white" font-size="20" font-weight="bold" font-family="Arial, sans-serif">R</text>
+                <!-- Gradient Definition -->
+                <defs>
+                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+        <h1 class="brand-name">SnapRix</h1>
+        <p class="brand-tagline">⚡ Snap. Transform. Matrix. ⚡</p>
+        <p class="brand-description">Professional photo studio | Remove backgrounds | Crop perfectly | Print ready for passports, ID cards & visas</p>
+        <div class="api-status" style="margin-top: 10px;">
+            <i class="fas fa-check-circle"></i> Remove.bg API Connected | Professional Results
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="control-panel">
+            <!-- Upload Section -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-cloud-upload-alt"></i> 1. Upload Photo</div>
+                <div class="upload-area" id="uploadZone">
+                    <i class="fas fa-camera-retro upload-icon"></i>
+                    <p><strong>Click or drag & drop photo here</strong></p>
+                    <small>JPG, PNG, WebP supported (Max 10MB)</small>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+                </div>
+                <div id="statusMessage"></div>
+                <div id="imagePreview" style="text-align: center; margin-top: 10px;"></div>
+            </div>
+
+            <!-- Background Removal -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-cut"></i> 2. Background Removal</div>
+                <button id="removeBgBtn" class="btn"><i class="fas fa-eraser"></i> Remove Background (AI Powered)</button>
+                <div class="badge-info" style="margin-top: 10px; display: block; text-align: center;">
+                    <i class="fas fa-check-circle"></i> Using Remove.bg API - Professional Results
+                </div>
+            </div>
+
+            <!-- Manual Crop Option -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-crop-alt"></i> 3. Manual Crop</div>
+                <button id="manualCropBtn" class="btn-secondary btn"><i class="fas fa-vector-square"></i> Manual Crop Selection</button>
+                <div class="badge-info" style="margin-top: 10px; display: block;">
+                    <i class="fas fa-info-circle"></i> Drag to select area - Image fills entire frame
+                </div>
+            </div>
+
+            <!-- Image Size Control -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-ruler-combined"></i> 4. Final Size</div>
+                <div class="preset-buttons">
+                    <button class="preset-btn size-preset" data-width="2" data-height="2" data-unit="inch">Passport (2x2 inch)</button>
+                    <button class="preset-btn size-preset" data-width="3.5" data-height="4.5" data-unit="cm">ID Card (3.5x4.5 cm)</button>
+                    <button class="preset-btn size-preset" data-width="1" data-height="1.5" data-unit="inch">Visa (1x1.5 inch)</button>
+                    <button class="preset-btn size-preset" data-width="4" data-height="6" data-unit="inch">Postcard (4x6 inch)</button>
+                </div>
+                <div class="size-input-group">
+                    <div class="size-input">
+                        <label>Width</label>
+                        <input type="number" id="imageWidth" value="2" step="0.1" min="0.5" max="12">
+                    </div>
+                    <div class="size-input">
+                        <label>Height</label>
+                        <input type="number" id="imageHeight" value="2" step="0.1" min="0.5" max="12">
+                    </div>
+                    <div class="size-input">
+                        <label>Unit</label>
+                        <select id="sizeUnit">
+                            <option value="inch">Inches</option>
+                            <option value="cm">Centimeters</option>
+                            <option value="px">Pixels</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="applySizeBtn" class="btn-secondary btn-sm" style="margin-top: 10px;"><i class="fas fa-expand"></i> Apply Size</button>
+            </div>
+
+            <!-- Background Color -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-palette"></i> 5. Background Color</div>
+                <div class="color-preview" id="colorPalette">
+                    <div class="color-option" style="background:#ffffff;" data-color="#ffffff" title="White"></div>
+                    <div class="color-option" style="background:#ff0000;" data-color="#ff0000" title="Red"></div>
+                    <div class="color-option" style="background:#00ff00;" data-color="#00ff00" title="Green"></div>
+                    <div class="color-option" style="background:#0000ff;" data-color="#0000ff" title="Blue"></div>
+                    <div class="color-option" style="background:#ffff00;" data-color="#ffff00" title="Yellow"></div>
+                    <div class="color-option" style="background:#ff69b4;" data-color="#ff69b4" title="Pink"></div>
+                    <div class="color-option" style="background:#87CEEB;" data-color="#87CEEB" title="Sky Blue"></div>
+                </div>
+                <div class="custom-color">
+                    <label><i class="fas fa-palette"></i> Custom Color:</label>
+                    <input type="color" id="customColorPicker" value="#ffffff">
+                </div>
+            </div>
+
+            <!-- Enhancement -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-sliders-h"></i> 6. Image Enhancement</div>
+                <div class="slider-label"><span>Brightness</span><span id="brightnessVal">0%</span></div>
+                <input type="range" id="brightnessSlider" min="-50" max="50" value="0">
+                <div class="slider-label"><span>Contrast</span><span id="contrastVal">0%</span></div>
+                <input type="range" id="contrastSlider" min="-50" max="50" value="0">
+                <div class="slider-label"><span>Saturation</span><span id="saturationVal">0%</span></div>
+                <input type="range" id="saturationSlider" min="-50" max="50" value="0">
+                <button id="applyEnhanceBtn" class="btn-secondary btn"><i class="fas fa-sparkles"></i> Apply Enhancement</button>
+            </div>
+
+            <!-- Layout Settings -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-th-large"></i> 7. Layout Settings</div>
+                <div><strong>Total Pictures per Page</strong></div>
+                <select id="totalCountSelect">
+                    <option value="4">4 Pictures (2x2)</option>
+                    <option value="6">6 Pictures (3x2)</option>
+                    <option value="8" selected>8 Pictures (4x2)</option>
+                    <option value="12">12 Pictures (4x3)</option>
+                    <option value="16">16 Pictures (4x4)</option>
+                    <option value="32">32 Pictures (8x4)</option>
+                </select>
+                <div style="margin-top: 12px;"><strong>Columns per Row</strong></div>
+                <select id="columnsSelect">
+                    <option value="1">1 Column</option>
+                    <option value="2">2 Columns</option>
+                    <option value="3">3 Columns</option>
+                    <option value="4" selected>4 Columns</option>
+                    <option value="5">5 Columns</option>
+                    <option value="6">6 Columns</option>
+                    <option value="8">8 Columns</option>
+                </select>
+                <button id="applyLayoutBtn" class="btn-secondary btn"><i class="fas fa-sync-alt"></i> Update Preview</button>
+            </div>
+
+            <!-- Export -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-download"></i> 8. Export</div>
+                <div class="action-buttons">
+                    <button id="downloadPdfBtn" class="btn-success btn" style="flex:1;"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button id="printBtn" class="btn-secondary btn" style="flex:1;"><i class="fas fa-print"></i> Print</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Area -->
+        <div class="preview-area">
+            <div class="card-title"><i class="fas fa-eye"></i> Live Preview</div>
+            <div class="page-preview">
+                <div class="sheet" id="printSheet">
+                    <div id="dynamicGrid" class="grid-layout" style="grid-template-columns: repeat(4, 1fr); gap: 6px;">
+                        <div class="empty-slot">
+                            <i class="fas fa-image"></i>
+                            <small>Upload Photo</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 12px; text-align: center;">
+                <span class="badge-info"><i class="fas fa-info-circle"></i> Images fill entire frame | Perfect for passports, IDs, visas</span>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-camera"></i> SnapRix - Snap. Transform. Matrix. | Professional Photo Studio Solution
+    </footer>
+</div>
+
+<!-- Crop Modal -->
+<div id="cropModal" class="crop-modal">
+    <div class="crop-modal-content">
+        <h3><i class="fas fa-crop"></i> SnapRix Crop Tool</h3>
+        <p>Drag to select the area you want to keep - It will fill the entire frame</p>
+        <div class="crop-image-container">
+            <img id="cropImage" src="" alt="Crop Image">
+        </div>
+        <div class="action-buttons">
+            <button id="cropConfirmBtn" class="btn-success btn-sm">Apply Crop</button>
+            <button id="cropCancelBtn" class="btn-secondary btn-sm">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // SnapRix - Professional Photo Studio Tool
+    // Your Remove.bg API Key
+    const API_KEY = "H6zkaf5q7MXHbmEEDW8MLsML";
+    
+    // State variables
+    let originalImageFile = null;
+    let originalImageUrl = null;
+    let currentImageElement = null;
+    let processedBlob = null;
+    let currentDisplayUrl = null;
+    let currentBgColor = "#ffffff";
+    let currentBrightness = 0;
+    let currentContrast = 0;
+    let currentSaturation = 0;
+    let currentTotalPics = 8;
+    let currentCols = 4;
+    let targetWidth = 2;
+    let targetHeight = 2;
+    let sizeUnit = "inch";
+    let isCropped = false;
+    let cropper = null;
+
+    // DOM Elements
+    const fileInput = document.getElementById('fileInput');
+    const uploadZone = document.getElementById('uploadZone');
+    const removeBgBtn = document.getElementById('removeBgBtn');
+    const manualCropBtn = document.getElementById('manualCropBtn');
+    const brightnessSlider = document.getElementById('brightnessSlider');
+    const contrastSlider = document.getElementById('contrastSlider');
+    const saturationSlider = document.getElementById('saturationSlider');
+    const brightnessVal = document.getElementById('brightnessVal');
+    const contrastVal = document.getElementById('contrastVal');
+    const saturationVal = document.getElementById('saturationVal');
+    const applyEnhanceBtn = document.getElementById('applyEnhanceBtn');
+    const totalCountSelect = document.getElementById('totalCountSelect');
+    const columnsSelect = document.getElementById('columnsSelect');
+    const applyLayoutBtn = document.getElementById('applyLayoutBtn');
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    const printBtn = document.getElementById('printBtn');
+    const customColorPicker = document.getElementById('customColorPicker');
+    const dynamicGrid = document.getElementById('dynamicGrid');
+    const statusMessageDiv = document.getElementById('statusMessage');
+    const imagePreviewDiv = document.getElementById('imagePreview');
+    const imageWidthInput = document.getElementById('imageWidth');
+    const imageHeightInput = document.getElementById('imageHeight');
+    const sizeUnitSelect = document.getElementById('sizeUnit');
+    const applySizeBtn = document.getElementById('applySizeBtn');
+    const cropModal = document.getElementById('cropModal');
+    const cropImage = document.getElementById('cropImage');
+    const cropConfirmBtn = document.getElementById('cropConfirmBtn');
+    const cropCancelBtn = document.getElementById('cropCancelBtn');
+    const presetBtns = document.querySelectorAll('.size-preset');
+
+    function showStatus(message, type = 'info') {
+        statusMessageDiv.innerHTML = `<div class="status-message status-${type}"><i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${message}</div>`;
+        setTimeout(() => {
+            if (statusMessageDiv.innerHTML.includes(message)) {
+                statusMessageDiv.innerHTML = '';
+            }
+        }, 5000);
+    }
+
+    function showLoading(message, show = true) {
+        if (show) {
+            let loadingDiv = document.getElementById('loadingOverlay');
+            if (!loadingDiv) {
+                loadingDiv = document.createElement('div');
+                loadingDiv.id = 'loadingOverlay';
+                loadingDiv.className = 'loading-overlay';
+                loadingDiv.innerHTML = `
+                    <div class="loading-content">
+                        <div class="loading-spinner-large"></div>
+                        <div class="loading-text" id="loadingText">Processing...</div>
+                        <div class="loading-steps" id="loadingSteps">Please wait</div>
+                    </div>
+                `;
+                document.body.appendChild(loadingDiv);
+            }
+            document.getElementById('loadingText').innerHTML = message;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        } else {
+            const loadingDiv = document.getElementById('loadingOverlay');
+            if (loadingDiv) {
+                loadingDiv.style.display = 'none';
+            }
+        }
+    }
+
+    function updateLoadingSteps(step) {
+        const stepsElement = document.getElementById('loadingSteps');
+        if (stepsElement) {
+            stepsElement.innerHTML = step;
+        }
+    }
+
+    function openCropModal() {
+        if (!originalImageFile && !processedBlob) {
+            showStatus('Please upload an image first', 'error');
+            return;
+        }
+        
+        const sourceBlob = processedBlob || originalImageFile;
+        const url = URL.createObjectURL(sourceBlob);
+        cropImage.src = url;
+        cropModal.style.display = 'flex';
+        
+        setTimeout(() => {
+            if (cropper) cropper.destroy();
+            cropper = new Cropper(cropImage, {
+                aspectRatio: NaN,
+                viewMode: 1,
+                dragMode: 'crop',
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                background: true,
+                autoCropArea: 0.9,
+            });
+        }, 100);
+    }
+    
+    async function applyManualCrop() {
+        if (!cropper) return;
+        
+        const croppedCanvas = cropper.getCroppedCanvas();
+        const croppedBlob = await new Promise((resolve) => {
+            croppedCanvas.toBlob(resolve, 'image/png');
+        });
+        
+        processedBlob = croppedBlob;
+        isCropped = true;
+        
+        cropper.destroy();
+        cropModal.style.display = 'none';
+        
+        await applyAllEffects();
+        showStatus('✅ Crop applied! Image fills entire frame.', 'success');
+    }
+    
+    function closeCropModal() {
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+        cropModal.style.display = 'none';
+    }
+
+    function convertToPixels(width, height, unit) {
+        const DPI = 300;
+        if (unit === 'inch') {
+            return { width: width * DPI, height: height * DPI };
+        } else if (unit === 'cm') {
+            return { width: width * DPI / 2.54, height: height * DPI / 2.54 };
+        } else {
+            return { width: width, height: height };
+        }
+    }
+
+    function fillFrameImage(imgElement, targetWidthPx, targetHeightPx) {
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidthPx;
+        canvas.height = targetHeightPx;
+        const ctx = canvas.getContext('2d');
+        
+        ctx.fillStyle = currentBgColor;
+        ctx.fillRect(0, 0, targetWidthPx, targetHeightPx);
+        
+        const scale = Math.max(targetWidthPx / imgElement.width, targetHeightPx / imgElement.height);
+        const scaledWidth = imgElement.width * scale;
+        const scaledHeight = imgElement.height * scale;
+        const x = (targetWidthPx - scaledWidth) / 2;
+        const y = (targetHeightPx - scaledHeight) / 2;
+        
+        ctx.drawImage(imgElement, x, y, scaledWidth, scaledHeight);
+        
+        return canvas;
+    }
+
+    async function removeBackgroundWithAPI(imageFile) {
+        const formData = new FormData();
+        formData.append('image_file', imageFile);
+        formData.append('size', 'auto');
+        
+        try {
+            updateLoadingSteps('🔄 Sending to Remove.bg API...');
+            
+            const response = await fetch('https://api.remove.bg/v1.0/removebg', {
+                method: 'POST',
+                headers: {
+                    'X-Api-Key': API_KEY,
+                },
+                body: formData
+            });
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('API Error:', errorText);
+                throw new Error(`API Error: ${response.status}`);
+            }
+            
+            updateLoadingSteps('✅ Background removed! Processing image...');
+            const blob = await response.blob();
+            return blob;
+        } catch (error) {
+            console.error('Remove.bg API error:', error);
+            throw error;
+        }
+    }
+
+    async function handleBackgroundRemoval() {
+        if (!originalImageFile) {
+            showStatus('Please upload an image first', 'error');
+            return;
+        }
+        
+        showLoading('🎨 Removing Background with AI...', true);
+        updateLoadingSteps('📤 Uploading image to Remove.bg...');
+        
+        removeBgBtn.disabled = true;
+        
+        try {
+            const resultBlob = await removeBackgroundWithAPI(originalImageFile);
+            processedBlob = resultBlob;
+            
+            const img = new Image();
+            const blobUrl = URL.createObjectURL(processedBlob);
+            await new Promise((resolve) => {
+                img.onload = () => {
+                    currentImageElement = img;
+                    resolve();
+                };
+                img.src = blobUrl;
+            });
+            URL.revokeObjectURL(blobUrl);
+            
+            updateLoadingSteps('✨ Applying size and enhancements...');
+            await applyAllEffects();
+            
+            showLoading('', false);
+            showStatus('✅ Background removed successfully!', 'success');
+        } catch (error) {
+            showLoading('', false);
+            console.error('Background removal error:', error);
+            showStatus(`❌ Error: ${error.message}. Please check your API key or try again.`, 'error');
+        } finally {
+            removeBgBtn.disabled = false;
+        }
+    }
+
+    async function applyAllEffects() {
+        if (!processedBlob && !originalImageFile) {
+            showStatus('Please remove background first', 'info');
+            return;
+        }
+        
+        showLoading('🖼️ Processing image...', true);
+        
+        const sourceImage = new Image();
+        const sourceBlob = processedBlob || originalImageFile;
+        const blobUrl = URL.createObjectURL(sourceBlob);
+        
+        await new Promise((resolve) => {
+            sourceImage.onload = resolve;
+            sourceImage.src = blobUrl;
+        });
+        
+        currentImageElement = sourceImage;
+        
+        updateLoadingSteps('📐 Resizing to fill target dimensions...');
+        const targetPixels = convertToPixels(targetWidth, targetHeight, sizeUnit);
+        const filledCanvas = fillFrameImage(sourceImage, targetPixels.width, targetPixels.height);
+        
+        updateLoadingSteps('🎨 Applying enhancements...');
+        const ctx = filledCanvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, filledCanvas.width, filledCanvas.height);
+        const data = imageData.data;
+        
+        for (let i = 0; i < data.length; i += 4) {
+            let r = data[i];
+            let g = data[i+1];
+            let b = data[i+2];
+            
+            r += currentBrightness * 2.55;
+            g += currentBrightness * 2.55;
+            b += currentBrightness * 2.55;
+            
+            const contrastFactor = (259 * (currentContrast + 255)) / (255 * (259 - currentContrast));
+            r = contrastFactor * (r - 128) + 128;
+            g = contrastFactor * (g - 128) + 128;
+            b = contrastFactor * (b - 128) + 128;
+            
+            const gray = 0.2989 * r + 0.5870 * g + 0.1140 * b;
+            const satFactor = 1 + (currentSaturation / 100);
+            r = gray + (r - gray) * satFactor;
+            g = gray + (g - gray) * satFactor;
+            b = gray + (b - gray) * satFactor;
+            
+            data[i] = Math.min(255, Math.max(0, r));
+            data[i+1] = Math.min(255, Math.max(0, g));
+            data[i+2] = Math.min(255, Math.max(0, b));
+        }
+        
+        ctx.putImageData(imageData, 0, 0);
+        currentDisplayUrl = filledCanvas.toDataURL('image/png');
+        URL.revokeObjectURL(blobUrl);
+        
+        updatePreviewGrid();
+        showLoading('', false);
+        showStatus(`✅ Ready: ${targetWidth} x ${targetHeight} ${sizeUnit}`, 'success');
+    }
+
+    async function applySize() {
+        targetWidth = parseFloat(imageWidthInput.value);
+        targetHeight = parseFloat(imageHeightInput.value);
+        sizeUnit = sizeUnitSelect.value;
+        
+        if (targetWidth <= 0 || targetHeight <= 0) {
+            showStatus('Please enter valid dimensions', 'error');
+            return;
+        }
+        
+        if (processedBlob || originalImageFile) {
+            await applyAllEffects();
+            showStatus(`✅ Size updated to ${targetWidth} x ${targetHeight} ${sizeUnit}`, 'success');
+        } else {
+            showStatus('Please upload and remove background first', 'info');
+        }
+    }
+
+    function handleImageUpload(file) {
+        if (!file) return;
+        
+        if (file.size > 10 * 1024 * 1024) {
+            showStatus('File is too large. Maximum size is 10MB', 'error');
+            return;
+        }
+        
+        originalImageFile = file;
+        originalImageUrl = URL.createObjectURL(file);
+        processedBlob = null;
+        isCropped = false;
+        
+        const img = new Image();
+        img.onload = () => {
+            currentImageElement = img;
+            imagePreviewDiv.innerHTML = `<img src="${originalImageUrl}" class="thumbnail" style="max-width: 100px; border-radius: 4px;">`;
+            showStatus(`✅ Image uploaded! Click "Remove Background"`, 'success');
+            
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = img.width;
+            tempCanvas.height = img.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.fillStyle = currentBgColor;
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tempCtx.drawImage(img, 0, 0);
+            currentDisplayUrl = tempCanvas.toDataURL('image/png');
+            updatePreviewGrid();
+        };
+        img.src = originalImageUrl;
+    }
+    
+    presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const width = parseFloat(btn.getAttribute('data-width'));
+            const height = parseFloat(btn.getAttribute('data-height'));
+            const unit = btn.getAttribute('data-unit');
+            
+            imageWidthInput.value = width;
+            imageHeightInput.value = height;
+            sizeUnitSelect.value = unit;
+            
+            applySize();
+            
+            presetBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+    
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+            handleImageUpload(e.target.files[0]);
+        }
+    });
+    
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('drag-over');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('drag-over');
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleImageUpload(e.dataTransfer.files[0]);
+        }
+    });
+    
+    const colorOptions = document.querySelectorAll('.color-option');
+    function setActiveColor(colorHex) {
+        currentBgColor = colorHex;
+        colorOptions.forEach(opt => {
+            if (opt.getAttribute('data-color')?.toLowerCase() === colorHex.toLowerCase()) {
+                opt.classList.add('active');
+            } else {
+                opt.classList.remove('active');
+            }
+        });
+        customColorPicker.value = colorHex;
+        if (processedBlob || originalImageFile) {
+            applyAllEffects();
+        }
+    }
+    
+    colorOptions.forEach(opt => {
+        opt.addEventListener('click', () => setActiveColor(opt.getAttribute('data-color')));
+    });
+    customColorPicker.addEventListener('input', (e) => setActiveColor(e.target.value));
+    
+    brightnessSlider.addEventListener('input', () => {
+        currentBrightness = parseInt(brightnessSlider.value);
+        brightnessVal.innerText = (currentBrightness > 0 ? '+' : '') + currentBrightness + '%';
+    });
+    contrastSlider.addEventListener('input', () => {
+        currentContrast = parseInt(contrastSlider.value);
+        contrastVal.innerText = (currentContrast > 0 ? '+' : '') + currentContrast + '%';
+    });
+    saturationSlider.addEventListener('input', () => {
+        currentSaturation = parseInt(saturationSlider.value);
+        saturationVal.innerText = (currentSaturation > 0 ? '+' : '') + currentSaturation + '%';
+    });
+    
+    removeBgBtn.addEventListener('click', handleBackgroundRemoval);
+    manualCropBtn.addEventListener('click', openCropModal);
+    cropConfirmBtn.addEventListener('click', applyManualCrop);
+    cropCancelBtn.addEventListener('click', closeCropModal);
+    applyEnhanceBtn.addEventListener('click', () => {
+        if (processedBlob || originalImageFile) {
+            applyAllEffects();
+        } else {
+            showStatus('Please upload and remove background first', 'info');
+        }
+    });
+    applySizeBtn.addEventListener('click', applySize);
+    
+    function updatePreviewGrid() {
+        const total = currentTotalPics;
+        const cols = currentCols;
+        dynamicGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        dynamicGrid.style.gap = '6px';
+        dynamicGrid.innerHTML = '';
+        
+        for (let i = 0; i < total; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'photo-card';
+            
+            if (currentDisplayUrl) {
+                const imgElem = document.createElement('img');
+                imgElem.src = currentDisplayUrl;
+                imgElem.alt = `Photo ${i + 1}`;
+                imgElem.style.width = '100%';
+                imgElem.style.height = '100%';
+                imgElem.style.objectFit = 'cover';
+                slot.appendChild(imgElem);
+            } else {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'empty-slot';
+                emptyDiv.innerHTML = '<i class="fas fa-image"></i><small>Empty</small>';
+                slot.appendChild(emptyDiv);
+            }
+            dynamicGrid.appendChild(slot);
+        }
+    }
+    
+    function applyLayoutSettings() {
+        currentTotalPics = parseInt(totalCountSelect.value);
+        currentCols = parseInt(columnsSelect.value);
+        updatePreviewGrid();
+    }
+    
+    applyLayoutBtn.addEventListener('click', applyLayoutSettings);
+    totalCountSelect.addEventListener('change', applyLayoutSettings);
+    columnsSelect.addEventListener('change', applyLayoutSettings);
+    
+    downloadPdfBtn.addEventListener('click', () => {
+        if (!currentDisplayUrl && !originalImageUrl) {
+            showStatus('Please upload and process an image first', 'error');
+            return;
+        }
+        
+        const element = document.getElementById('printSheet');
+        const opt = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: 'snaprix_photo_layout.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, letterRendering: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        
+        showStatus('📄 Generating PDF...', 'info');
+        html2pdf().set(opt).from(element).save().then(() => {
+            showStatus('✅ PDF downloaded successfully!', 'success');
+        }).catch(err => {
+            console.error(err);
+            showStatus('❌ Error generating PDF', 'error');
+        });
+    });
+    
+    printBtn.addEventListener('click', () => {
+        const printContents = document.getElementById('printSheet').cloneNode(true);
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>SnapRix - Photo Print</title>
+                <style>
+                    body { margin: 0; padding: 20px; font-family: sans-serif; }
+                    .grid-layout { display: grid; gap: 6px; max-width: 1000px; margin: 0 auto; }
+                    .photo-card { background: white; overflow: hidden; position: relative; border-radius: 4px; }
+                    .photo-card img { width: 100%; height: 100%; object-fit: cover; }
+                </style>
+            </head>
+            <body>${printContents.outerHTML}</body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    });
+    
+    applyLayoutSettings();
+    setActiveColor("#ffffff");
+    
+    console.log('SnapRix - Professional Photo Studio Ready!');
+    showStatus('✨ SnapRix Ready! Upload, Crop, Remove BG, Print', 'success');
+</script>
+</body>
+</html>
